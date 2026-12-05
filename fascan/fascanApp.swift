@@ -9,9 +9,17 @@ import SwiftUI
 
 @main
 struct fascanApp: App {
+    @AppStorage("onboardingDone") var onboardingDone: Bool = false
     var body: some Scene {
         WindowGroup {
-            ContentView()
+            if onboardingDone {
+                ReceiptListView()
+            }else{
+                ContentView()
+            }
         }
     }
 }
+
+
+
