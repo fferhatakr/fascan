@@ -13,7 +13,7 @@ struct fascanApp: App {
     var body: some Scene {
         WindowGroup {
             if onboardingDone {
-                ReceiptListView()
+                MainTabView()
             }else{
                 ContentView()
             }
