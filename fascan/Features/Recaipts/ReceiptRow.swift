@@ -8,6 +8,8 @@
 import SwiftUI
 
 
+
+
 struct RecaiptSummary : View {
     let expenses = [
         Recaipt(storeName: "Migros", date: .now, itemCount: 7, amount: "₺642,75"),
