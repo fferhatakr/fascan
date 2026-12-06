@@ -1,5 +1,5 @@
 //
-//  DocumentScannerView.swift.swift
+//  DocumentScannerView.swift
 //  fascan
 //
 //  Created by Ferhat on 5.12.2026.

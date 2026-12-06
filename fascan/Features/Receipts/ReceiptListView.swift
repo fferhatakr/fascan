@@ -7,7 +7,7 @@
 
 import SwiftUI
 import PhotosUI
-
+import Vision
 struct ReceiptListView: View {
     @State private var isShowingDialog: Bool = false
     @State private var showCamera: Bool = false
@@ -19,24 +19,9 @@ struct ReceiptListView: View {
     
     let receipts: [String] = []
     
-    func loadImage(){
-        Task {
-            guard let imageData = try await selectedItem?.loadTransferable(type: Data.self) else {return}
-            guard let inputImage = UIImage(data: imageData) else {return}
-            
-            await MainActor.run {
-                selectedImage = inputImage
-                selectedPhoto = Image(uiImage: inputImage)
-            }
-        }
-    }
-    
     var body: some View {
         NavigationStack{
             Group{
-                if let selectedImage {
-                    Image(uiImage: selectedImage).resizable().scaledToFit()
-                }
                 if receipts.isEmpty {
                     ContentUnavailableView{
                         Label("Henüz fiş yok", systemImage: "receipt")
@@ -81,7 +66,7 @@ struct ReceiptListView: View {
                         VStack (alignment:.leading,spacing: 12){
                             
                             //Fişleri for döngüsü ile tarih sıralamasına göre sıralayan tek tek koymak gerek.
-
+                            
                             Spacer()
                         }
                         .padding(.horizontal)
@@ -93,9 +78,9 @@ struct ReceiptListView: View {
         .fullScreenCover(isPresented: $showCamera){
             DocumentScannerView(
                 onScan: {images in
-                selectedImage = images.first
-                showCamera = false
-            },
+                    selectedImage = images.first
+                    showCamera = false
+                },
                 onCancel: {showCamera = false}
             )
             .ignoresSafeArea()
@@ -103,10 +88,33 @@ struct ReceiptListView: View {
             Button("Kapat"){showCamera = false}
         }
         .photosPicker(isPresented: $showGallery, selection: $selectedItem,matching: .images)
-        .onChange(of:selectedItem, loadImage)
+        .onChange(of:selectedItem){//selectedItem değeri değiştiği zaman haber verir.
+            //Fotoğraf data olarak yüklenir.Daha sonra resme çevrilir daha sonra ekranda gösterilen değişkene ata.
+            Task{
+                if let data = try? await selectedItem?.loadTransferable(type: Data.self) , let image = UIImage(data: data) {
+                    selectedImage = image
+                }
+            }
+        }
+        .onChange(of:selectedImage){
+            Task{
+                guard let image = selectedImage else {return}
+                do{
+                    
+                    let lines = try await ReceiptTextRecognizer().recognizeText(in: image)
+                    print("Toplam \(lines.count) satır")
+                    for (index,line) in lines.enumerated() {
+                        print("\(index + 1). satır: \(line)")
+                    }
+                }
+                catch{
+                    print(error)
+                }
+            }
+        }
     }
+    
 }
-
 
 #Preview {
     ReceiptListView()
