@@ -10,29 +10,25 @@ import SwiftUI
 
 
 
-struct RecaiptSummary : View {
-    let expenses = [
-        Recaipt(storeName: "Migros", date: .now, itemCount: 7, amount: "₺642,75"),
-        Recaipt(storeName: "BİM", date: .now, itemCount: 5, amount: "₺218,40"),
-        Recaipt(storeName: "A101", date: .now, itemCount: 3, amount: "₺95,90")
-        ]
+struct ReceiptSummary : View {
+    let receipts: [Receipt]
     var body: some View {
         VStack{
-            ForEach(expenses){ expense in
-                NavigationLink(value: expense){
+            ForEach(receipts){ receipt in
+                NavigationLink(value: receipt){
                     VStack(spacing:0){
                         HStack(alignment:.center){
                             VStack(alignment:.leading,spacing: 4){
-                                Text(expense.storeName)
+                                Text(receipt.storeName)
                                     .font(.system(size: 18,weight: .medium))
                                     .foregroundColor(.primary)
-                                Text("\(expense.date.formatted(.dateTime.day().month(.wide))) • \(expense.itemCount) kalem")
+                                Text("\(receipt.date.formatted(.dateTime.day().month(.wide))) • \(receipt.items.count) tane")
                                     .font(.system(size: 14, weight: .regular))
                                     .foregroundColor(.secondary)
                             }
                             Spacer()
                             HStack(spacing:6){
-                                Text(expense.amount)
+                                Text(receipt.amount.formatted(.currency(code: "TRY")))
                                     .font(.system(size: 18,weight: .medium))
                                     .foregroundColor(.primary)
                                 Image(systemName: "chevron.right")
@@ -45,7 +41,7 @@ struct RecaiptSummary : View {
                         .padding(.horizontal,16)
                         .contentShape(Rectangle())
                         
-                        if expense.id != expenses.last?.id {
+                        if receipt.id != receipts.last?.id {
                             Divider().padding(.horizontal)
                         }
                     }
@@ -60,5 +56,5 @@ struct RecaiptSummary : View {
 }
 
 #Preview {
-    RecaiptSummary()
+    ReceiptSummary(receipts: Receipt.samples)
 }
