@@ -1,65 +1,101 @@
 <div align="center">
 
-# fascan
+![Platform](https://img.shields.io/badge/platform-iOS%2026-000000?style=for-the-badge&logo=apple&logoColor=white)
+![Swift](https://img.shields.io/badge/swift-6-F05138?style=for-the-badge&logo=swift&logoColor=white)
+![SwiftUI](https://img.shields.io/badge/ui-SwiftUI-0A84FF?style=for-the-badge&logo=swift&logoColor=white)
+![Vision](https://img.shields.io/badge/ocr-Vision-34C759?style=for-the-badge&logo=apple&logoColor=white)
+![Privacy](https://img.shields.io/badge/veri-cihazda%20kal%C4%B1r-8E8E93?style=for-the-badge)
 
-**Market fişini tara, paranın nereye gittiğini gör.**
+<h1>fascan</h1>
 
-![iOS](https://img.shields.io/badge/iOS-26+-000000?logo=apple&logoColor=white)
-![Swift](https://img.shields.io/badge/Swift-6-F05138?logo=swift&logoColor=white)
-![SwiftUI](https://img.shields.io/badge/SwiftUI-0A84FF?logo=swift&logoColor=white)
-![SwiftData](https://img.shields.io/badge/SwiftData-34C759)
-![On-device](https://img.shields.io/badge/veri-cihazda_kalır-8E8E93)
-![Durum](https://img.shields.io/badge/durum-geliştiriliyor-FF9F0A)
+<h3>Cihaz Üzerinde Çalışan Market Fişi Takibi</h3>
 
+<p><i>Market fişini tara, paranın nereye gittiğini gör.</i></p>
+
+<table>
+  <tr>
+    <th>Tanıtım</th>
+    <th>Fiş listesi</th>
+    <th>Fişi kontrol et</th>
+  </tr>
+  <tr>
+    <td><img src="docs/screenshots/onboarding.png" width="240" alt="Tanıtım ekranı"></td>
+    <td><img src="docs/screenshots/list.png" width="240" alt="Fiş listesi"></td>
+    <td><img src="docs/screenshots/review.png" width="240" alt="Fişi kontrol et ekranı"></td>
+  </tr>
+</table>
 
 </div>
 
 ---
 
-Fascan, market fişinin fotoğrafını çekmeni sağlar ve fişi **telefonun içinde** okur. Mağaza, tarih, toplam tutar ve ürünler otomatik ayrılır. Ay sonunda hangi markete ve hangi ürünlere ne kadar harcadığını tek ekranda görürsün.
+## Nedir?
 
-Hesap yok, sunucu yok. Fişlerin telefonundan hiçbir yere gitmez.
+fascan, market fişlerini iPhone'un kamerasıyla tarar, metni cihazın üzerinde okur ve harcamaları düzenli bir listeye dönüştürür. Hesap açmak gerekmez, sunucu yoktur; fişler telefondan hiçbir yere gönderilmez.
+
+> **Durum:** Aktif geliştirme. Tarama, metin tanıma ve kontrol ekranı çalışıyor; metni yapılandırılmış veriye dönüştürme ve kalıcı kayıt sırada. Ayrıntılar için [Yol haritası](#yol-haritası).
+
+---
+
+## Özellikler
+
+| Özellik | Durum |
+|---|---|
+| Kamerayla tarama; kenar algılama ve perspektif düzeltme | Tamamlandı |
+| Galeriden fiş fotoğrafı seçme | Tamamlandı |
+| Cihaz üzerinde metin tanıma (Türkçe karakter desteğiyle) | Tamamlandı |
+| Kaydetmeden önce kontrol ekranı: tüm alanlar düzenlenebilir | Tamamlandı |
+| Kalem toplamı ile fiş toplamı tutmazsa uyarı | Tamamlandı |
+| Mağaza, tarih, toplam ve kalemleri otomatik ayırma | Geliştiriliyor |
+| Kalıcı kayıt | Planlandı |
+| Aylık ve mağaza bazlı harcama özeti | Planlandı |
 
 ## Nasıl çalışır
 
+```mermaid
+flowchart LR
+    A[Kamera<br/>VisionKit] --> C[UIImage]
+    B[Galeri<br/>PhotosPicker] --> C
+    C --> D[Metin tanıma<br/>Vision]
+    D --> E[Ayrıştırma<br/>geliştiriliyor]
+    E --> F[Kontrol ekranı<br/>SwiftUI Form]
+    F -->|Kaydet| G[Fiş listesi]
 ```
-Tara  →  Oku  →  Ayrıştır  →  Düzelt  →  Kaydet  →  Özetle
-```
 
-| Adım | Ne oluyor | Kullanılan teknoloji |
-| --- | --- | --- |
-| Tara | Fiş kenarları bulunur, eğiklik düzeltilir | VisionKit |
-| Oku | Türkçe metin cihazda tanınır | Vision |
-| Ayrıştır | Mağaza, tarih, toplam ve ürün satırları ayrılır | Swift Regex |
-| Düzelt | Kullanıcı hatalı alanları onaylar | SwiftUI |
-| Kaydet | Fişler ve ürünler saklanır | SwiftData |
-| Özetle | Aylık ve mağaza bazlı harcama | Swift Charts |
+Kamera ve galeri aynı noktada birleşir: ikisi de tek bir `UIImage` üretir. Bu sayede metin tanıma, ayrıştırma ve kontrol adımları görüntünün kaynağından bağımsız çalışır ve tek bir kez yazılır.
 
-## Doğruluk
+## Teknik kararlar
 
-Ayrıştırıcı, gerçek market fişlerinden oluşan bir test setiyle ölçülür.
+**Gizlilik: her şey cihazda.**
+Fişler satın alma alışkanlıklarını, gidilen mağazaları ve saatleri gösterir. Bu yüzden metin tanıma bir bulut servisi yerine Vision ile cihazda yapılıyor. Uygulama ağ isteği atmıyor ve hesap gerektirmiyor.
 
-| Alan | Doğruluk |
-| --- | --- |
-| Mağaza | ölçülüyor |
-| Tarih | ölçülüyor |
-| Toplam | ölçülüyor |
-| Ürün satırları | ölçülüyor |
+**Para birimi için `Decimal`.**
+`Double`, 0,1 gibi değerleri tam olarak tutamaz; toplamlarda kuruş farkları oluşur. Tüm tutarlar `Decimal` olarak saklanıyor. `let x: Decimal = 642.75` yazımı değeri önce `Double`'dan geçirdiği için sabit değerler `Decimal(string:)` ile oluşturuluyor. Ekranda gösterim `formatted(.currency(code: "TRY"))` ile yapılıyor.
 
-<sub>Test seti: — fiş · Son ölçüm: —</sub>
+**Kaydetmeden önce kullanıcı onayı.**
+Metin tanıma rakamları yüksek doğrulukla okurken ürün adlarında hata yapabiliyor. Bu yüzden okunan veri doğrudan kaydedilmiyor; önce bir kontrol ekranında gösteriliyor. Ekran, kalemlerin toplamını fişte basılı toplamla karşılaştırıyor; fark varsa iki tutarı da gösteren bir uyarı çıkıyor. Kullanıcı bir fiyatı düzelttiğinde toplam yeniden hesaplanıyor ve uyarı kendiliğinden kalkıyor.
 
-## Çalıştır
+**Düzenleme bir kopya üzerinde yapılıyor.**
+Kontrol ekranı fişin bir kopyasıyla çalışıyor ve sonucu `onSave(Receipt)` / `onCancel()` closure'larıyla geri bildiriyor. "Vazgeç" seçildiğinde orijinal veri hiç değişmemiş oluyor.
 
-Xcode 26 ile `fascan.xcodeproj` dosyasını aç ve **⌘R**'ye bas. Kamera simülatörde çalışmaz; simülatörde galeriden fiş fotoğrafı seçebilirsin.
+**Satırların konuma göre yeniden kurulması.**
+Vision, fişteki metni okuma sırasına göre değil, bloklar halinde döndürüyor: ürün adları, KDV oranları ve fiyatlar ayrı gruplar olarak geliyor ve grupların sırası okumadan okumaya değişebiliyor. Bu nedenle ayrıştırıcı satır sırasına güvenmeyecek; her metin parçasının görüntüdeki konumunu (`boundingBox`) kullanarak aynı hizadaki parçaları tek satırda birleştirecek.
 
-Testler için **⌘U**.
+**Türkçe ve alana özel kelimeler.**
+Tanıma dili `tr-TR` olarak sabitlendi ve `TOPLAM`, `KDV`, `KREDİ` gibi fişlere özgü kelimeler `customWords` ile tanıtıldı. `customWords` dil düzeltme açıkken çalıştığı için bu ayar açık tutuluyor.
 
-## Kararlar
 
-Para neden kuruş olarak saklanıyor, OCR satırları nasıl yeniden kuruluyor, yapay zekâ neden opsiyonel? Tüm teknik kararlar gerekçeleriyle birlikte [docs/kararlar.md](docs/kararlar.md) dosyasında.
+## Çalıştırma
+
+**Gereksinimler:** Xcode 26, iOS 26
+
+1. Depoyu klonla ve `fascan.xcodeproj` dosyasını aç.
+2. Bir simülatör veya cihaz seç, **⌘R** ile çalıştır.
+
+Kamera simülatörde çalışmaz. Simülatörde denemek için bir fiş fotoğrafını simülatör penceresine sürükle; fotoğraf galeriye eklenir ve uygulama içinden "Galeriden Seç" ile kullanılabilir. Kamerayla tarama için fiziksel bir iPhone gerekir.
 
 ---
 
-<div align="center">
-<sub>Geliştiren: <a href="https://github.com/fferhatakr">Ferhat Akar</a></sub>
-</div>
+<p align="center">
+  Geliştiren <a href="https://github.com/fferhatakr">Ferhat Akar</a>
+</p>
