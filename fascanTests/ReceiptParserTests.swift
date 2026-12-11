@@ -35,4 +35,40 @@ struct ReceiptParserTests {
             #expect(parser.parseTotal(from: lines) == Decimal(string: "258.40"))
         }
     }
+    
+    @Test func dateWithDots() throws {
+        let date = try #require(parser.parseDate(from: ["TARIH: 03.12.2026"]))
+        let expected = Calendar.current.date(from: DateComponents(year: 2026, month: 12, day: 3))!
+        #expect(Calendar.current.isDate(date, inSameDayAs: expected))
+        #expect(parser.parseDate(from: ["45/13/2026"]) == nil)
+        #expect(parser.parseDate(from: ["31/02/2026"]) == nil)
+
+    }
+    @Test func storeFromSokReceipt() {
+        let lines = [
+                "ŞOK MARKETLER TİC.A.Ş",
+                "2427 SAMSUN AZİZ IŞIK",
+                "KORFEZ MH.AZİZ IŞIK BLV.NO: 36",
+                "ATAKUM SAMSUN",
+                "8140131899"
+            ]
+        #expect(parser.parseStoreName(from: lines) == "ŞOK")
+    }
+    
+    @Test func storeMapsToDisplayName() {
+        #expect(parser.parseStoreName(from: ["Migros TİCARET A.Ş."]) == "Migros")
+    }
+    
+    @Test func storeOnSecondLine() {
+        #expect(parser.parseStoreName(from: ["*** MALİ FİŞ ***", "MİGROS TİCARET A.Ş."]) == "Migros")
+    }
+    @Test func storeLowercase() {
+        #expect(parser.parseStoreName(from: ["migros ticaret"]) == "Migros")
+    }
+    @Test func unknownStoreFallsBack() {
+        #expect(parser.parseStoreName(from: ["KÖŞE BAKKAL", "TARİH: 03.12.2026"]) == "KÖŞE BAKKAL")
+    }
+    @Test func noLinesReturnsNil() {
+        #expect(parser.parseStoreName(from: []) == nil)
+    }
 }
