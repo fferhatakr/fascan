@@ -66,7 +66,11 @@ struct ReceiptListView: View {
                     }else{
                         receiptList
                     }
-                }.navigationTitle("Fişler")
+                }
+                .navigationTitle("Fişler")
+                .navigationDestination(for: Receipt.self) { receipt in
+                    ReceiptDetailView(receipt: receipt)
+                }
                 .background(Color(.systemGroupedBackground))
                 .fullScreenCover(isPresented: $showCamera){
                     DocumentScannerView(
