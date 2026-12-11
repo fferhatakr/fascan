@@ -22,6 +22,16 @@ struct ReceiptParser {
         return Decimal(string:cleanedDigits,locale:Locale(identifier: "tr_TR"))
     }
     
+    func parseTotal(from lines: [String]) -> Decimal? {
+        var amounts: [Decimal] = []
+        for line in lines {
+            guard let amount = parseAmount(line) else{continue}
+            amounts.append(amount)
+
+        }
+        return amounts.max()
+    }
+    
     
     
 }
