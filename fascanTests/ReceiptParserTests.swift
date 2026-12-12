@@ -64,11 +64,26 @@ struct ReceiptParserTests {
     }
     @Test func storeLowercase() {
         #expect(parser.parseStoreName(from: ["migros ticaret"]) == "Migros")
+
     }
     @Test func unknownStoreFallsBack() {
         #expect(parser.parseStoreName(from: ["KÖŞE BAKKAL", "TARİH: 03.12.2026"]) == "KÖŞE BAKKAL")
+
     }
     @Test func noLinesReturnsNil() {
         #expect(parser.parseStoreName(from: []) == nil)
+    }
+    
+    
+    @Test func xx() {
+        let pieces = [
+            TextPiece(text: "*25,75", x: 0.9, y: 0.50),
+            TextPiece(text: "KİNDER PINGUI", x: 0.1, y: 0.501),
+            TextPiece(text: "%01", x: 0.6, y: 0.499),
+            TextPiece(text: "TOPLAM", x: 0.1, y: 0.30),
+        ]
+        let rows = parser.buildRows(from: pieces)
+        #expect(rows == ["KİNDER PINGUI %01 *25,75", "TOPLAM"])
+        
     }
 }

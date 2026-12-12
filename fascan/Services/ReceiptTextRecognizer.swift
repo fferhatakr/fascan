@@ -38,3 +38,6 @@ struct ReceiptTextRecognizer {
        return texts
     }
 }
+
+
+

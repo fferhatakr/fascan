@@ -108,7 +108,14 @@ struct ReceiptListView: View {
                                 print("\(index + 1). satır: \(line)")
                                 
                             }
-                            draft = Receipt.samples[0]
+                            let parser = ReceiptParser()
+                            
+                            draft = Receipt(
+                                storeName: parser.parseStoreName(from: lines) ?? "Mağaza Adı Bulunamadı",
+                                date: parser.parseDate(from: lines) ?? .now,
+                                amount: parser.parseTotal(from: lines) ?? 0,
+                                items: []
+                            )
                         }
                         catch{
                             print(error)
