@@ -7,7 +7,7 @@
 
 import SwiftUI
 
-struct ContentView: View {
+struct OnboardingView: View {
     @ScaledMetric var startTextSize:CGFloat = 50.0
     @AppStorage("onboardingDone") var onboardingDone:Bool = false
     var body: some View {
@@ -68,7 +68,7 @@ struct ContentView: View {
 }
 
 #Preview {
-    ContentView()
+    OnboardingView()
 }
 
 

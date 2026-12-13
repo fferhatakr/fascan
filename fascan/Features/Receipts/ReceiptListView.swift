@@ -12,11 +12,8 @@ struct ReceiptListView: View {
     @State private var isShowingDialog: Bool = false
     @State private var showCamera: Bool = false
     @State private var showGallery = false
-    
     @State private var selectedItem: PhotosPickerItem?
-    @State private var selectedPhoto: Image?
     @State private var selectedImage:UIImage?
-    
     @State private var receipts = Receipt.samples
     @State private var draft: Receipt?
     

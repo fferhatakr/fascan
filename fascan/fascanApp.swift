@@ -15,7 +15,7 @@ struct fascanApp: App {
             if onboardingDone {
                 MainTabView()
             }else{
-                ContentView()
+                OnboardingView()
             }
         }
     }

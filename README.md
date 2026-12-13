@@ -65,6 +65,7 @@ flowchart LR
 Kamera ve galeri aynı noktada birleşir: ikisi de tek bir `UIImage` üretir. Bu sayede metin tanıma, ayrıştırma ve kontrol adımları görüntünün kaynağından bağımsız çalışır ve tek bir kez yazılır.
 
 ## Teknik kararlar
+Fişin okunmasından kaydedilmesine kadar bütün adımlar: [Fiş okuma akışı](docs/fis-okuma-akisi.md)
 
 **Gizlilik: her şey cihazda.**
 Fişler satın alma alışkanlıklarını, gidilen mağazaları ve saatleri gösterir. Bu yüzden metin tanıma bir bulut servisi yerine Vision ile cihazda yapılıyor. Uygulama ağ isteği atmıyor ve hesap gerektirmiyor.
