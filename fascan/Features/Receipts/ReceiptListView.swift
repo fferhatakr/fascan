@@ -101,14 +101,18 @@ struct ReceiptListView: View {
                         guard let image = selectedImage else {return}
                         
                         do{
-                            let lines = try await ReceiptTextRecognizer().recognizeText(in: image)
+                            
+                            let pieces = try await ReceiptTextRecognizer().recognizeText(in: image)
+                            let parser = ReceiptParser()
+                            let lines = parser.buildRows(from: pieces)
+                        
+
                             print("Toplam \(lines.count) satır")
                             
                             for (index,line) in lines.enumerated() {
                                 print("\(index + 1). satır: \(line)")
                                 
                             }
-                            let parser = ReceiptParser()
                             
                             draft = Receipt(
                                 storeName: parser.parseStoreName(from: lines) ?? "Mağaza Adı Bulunamadı",

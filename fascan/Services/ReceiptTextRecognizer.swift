@@ -24,20 +24,41 @@ struct ReceiptTextRecognizer {
     }
     
     
-    func recognizeText(in image: UIImage) async throws -> [String]{
+    func recognizeText(in image: UIImage) async throws -> [TextPiece]{
         let request = createRequest()
-        
-        // cgImage resmin yönünü (orientation) taşımıyor. Yan dönmüş fotoğraflar kötü okunursa ilk bakılacak yer burası.
+        var data: [TextPiece] = []
         guard let cgImage = image.cgImage else {return []}
-        let observations = try await request.perform(on: cgImage)
+        let orientation = CGImagePropertyOrientation(image.imageOrientation)
+        let observations = try await request.perform(on: cgImage,orientation: orientation)
         
-        //En iyi tahmin metnini alır.
-        let texts = observations.compactMap {
-                    $0.topCandidates(1).first?.string
-                }
-       return texts
+        
+        for observation in observations {
+            guard let candidate = observation.topCandidates(1).first else {continue}
+            let box = observation.boundingBox
+            let x = box.origin.x
+            let y = box.origin.y + box.height / 2
+            data.append(TextPiece(text: candidate.string, x: x, y: y))
+        }
+       return data
     }
 }
 
+
+// Kalıp Bir kod'dur.
+extension CGImagePropertyOrientation {
+    init(_ orientation: UIImage.Orientation) {
+        switch orientation {
+        case .up: self = .up
+        case .down: self = .down
+        case .left: self = .left
+        case .right: self = .right
+        case .upMirrored: self = .upMirrored
+        case .downMirrored: self = .downMirrored
+        case .leftMirrored: self = .leftMirrored
+        case .rightMirrored: self = .rightMirrored
+        @unknown default: self = .up
+        }
+    }
+}
 
 

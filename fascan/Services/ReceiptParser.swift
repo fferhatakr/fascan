@@ -10,8 +10,8 @@ import Foundation
 struct ReceiptParser {
     
     func parseAmount(_ text: String) -> Decimal? {
-        guard text.firstMatch(of: /\d+,\d{2}(\s*TL)?$/) != nil else { return nil }
-        let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard let match = text.firstMatch(of: /(\d[\d.]*,\d{2})(\s*TL)?$/) else { return nil }
+        let trimmed = String(match.1).trimmingCharacters(in: .whitespacesAndNewlines)
         let digits = CharacterSet(charactersIn: "0123456789,")
         
         let cleanedDigits = trimmed
@@ -97,6 +97,19 @@ struct ReceiptParser {
                 .map{ piece in piece.text }
                 .joined(separator: " ")
         }
+    }
+    
+    
+    func parseItems(from rows: [String]) -> [ReceiptItem] {
+        var items: [ReceiptItem] = []
+        let nonItemWords = ["TOPLAM", "KDV", "KREDİ", "KREDI", "NAKİT", "PARA ÜSTÜ", "TUTAR"]
+        for row in rows {
+            if parseAmount(row) != nil && !nonItemWords.contains(where: {word in row.contains(word)}) {
+                let name = row.split(separator: " ").dropLast(2).joined(separator: " ")
+                items.append(ReceiptItem(name: name, price: parseAmount(row)!))
+            }
+        }
+        return items
     }
     
 }
