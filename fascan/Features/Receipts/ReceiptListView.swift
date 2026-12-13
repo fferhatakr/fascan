@@ -118,7 +118,7 @@ struct ReceiptListView: View {
                                 storeName: parser.parseStoreName(from: lines) ?? "Mağaza Adı Bulunamadı",
                                 date: parser.parseDate(from: lines) ?? .now,
                                 amount: parser.parseTotal(from: lines) ?? 0,
-                                items: []
+                                items: parser.parseItems(from: lines)
                             )
                         }
                         catch{
