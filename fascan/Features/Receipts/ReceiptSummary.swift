@@ -22,7 +22,7 @@ struct ReceiptSummary : View {
                                 Text(receipt.storeName)
                                     .font(.system(size: 18,weight: .medium))
                                     .foregroundColor(.primary)
-                                Text("\(receipt.date.formatted(.dateTime.day().month(.wide))) • \(receipt.items.count) tane")
+                                Text("\(receipt.date.formatted(.dateTime.day().month(.wide))) • \(receipt.items.count) kalem")
                                     .font(.system(size: 14, weight: .regular))
                                     .foregroundColor(.secondary)
                             }
