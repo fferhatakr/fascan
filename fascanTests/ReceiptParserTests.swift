@@ -30,10 +30,10 @@ struct ReceiptParserTests {
         #expect(parser.parseTotal(from: lines) == Decimal(string: "258.40"))
     }
     @Test func totalFromCashReceipt() {
-        let lines = ["TOPLAM", "*258,40", "NAKİT", "*300,00", "PARA ÜSTÜ", "*41,60"]
-        withKnownIssue("Satırlar konumla birleştirilince düzelecek") {
-            #expect(parser.parseTotal(from: lines) == Decimal(string: "258.40"))
-        }
+        let lines = ["TOPLAM *258,40", "NAKİT *300,00", "PARA ÜSTÜ *41,60"]
+      
+        #expect(parser.parseTotal(from: lines) == Decimal(string: "258.40"))
+        
     }
     
     @Test func dateWithDots() throws {
@@ -75,7 +75,7 @@ struct ReceiptParserTests {
     }
     
     
-    @Test func xx() {
+    @Test func buildRowsGroupsByHeight() {
         let pieces = [
             TextPiece(text: "*25,75", x: 0.9, y: 0.50),
             TextPiece(text: "KİNDER PINGUI", x: 0.1, y: 0.501),

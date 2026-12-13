@@ -24,10 +24,13 @@ struct ReceiptParser {
     
     func parseTotal(from lines: [String]) -> Decimal? {
         var amounts: [Decimal] = []
+        if let lastRow = lines.last(where:{row in row.contains("TOPLAM") && !row.contains("KDV")}),
+           let amount = parseAmount(lastRow) {
+            return amount
+        }
         for line in lines {
             guard let amount = parseAmount(line) else{continue}
             amounts.append(amount)
-            
         }
         return amounts.max()
     }
