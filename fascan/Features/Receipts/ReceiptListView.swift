@@ -35,7 +35,7 @@ struct ReceiptListView: View {
     }
     var sortedReceipts: [Receipt]{
         receipts.sorted { a, b in
-           a.date>b.date
+            a.date>b.date
         }
     }
     
@@ -48,7 +48,7 @@ struct ReceiptListView: View {
     var thisWeekReceipts: [Receipt]{
         sortedReceipts.filter{receipt in
             return Calendar.current.isDate(receipt.date,equalTo: .now,toGranularity: .weekOfYear)
-    
+            
         }
     }
     
@@ -60,72 +60,74 @@ struct ReceiptListView: View {
     
     var body: some View {
         NavigationStack{
-                Group{
-                    if receipts.isEmpty {
-                        emptyState
-                    }else{
-                        receiptList
+            Group{
+                if receipts.isEmpty {
+                    emptyState
+                }else{
+                    receiptList
+                }
+            }
+            .navigationTitle("Fişler")
+            .navigationDestination(for: Receipt.self) { receipt in
+                ReceiptDetailView(receipt: receipt,onDelete: {
+                    receipts.removeAll(where:{$0.id == receipt.id})
+                })
+            }
+            .background(Color(.systemGroupedBackground))
+            .fullScreenCover(isPresented: $showCamera){
+                DocumentScannerView(
+                    onScan: {images in
+                        selectedImage = images.first
+                        showCamera = false
+                    },
+                    onCancel: {showCamera = false}
+                )
+                
+                
+                .ignoresSafeArea()
+                Spacer()
+                Button("Kapat"){showCamera = false}
+            }
+            .photosPicker(isPresented: $showGallery, selection: $selectedItem,matching: .images)
+            .onChange(of:selectedItem){//selectedItem değeri değiştiği zaman haber verir.
+                //Fotoğraf data olarak yüklenir.Daha sonra resme çevrilir daha sonra ekranda gösterilen değişkene ata.
+                Task{
+                    if let data = try? await selectedItem?.loadTransferable(type: Data.self) , let image = UIImage(data: data) {
+                        selectedImage = image
                     }
                 }
-                .navigationTitle("Fişler")
-                .navigationDestination(for: Receipt.self) { receipt in
-                    ReceiptDetailView(receipt: receipt)
-                }
-                .background(Color(.systemGroupedBackground))
-                .fullScreenCover(isPresented: $showCamera){
-                    DocumentScannerView(
-                        onScan: {images in
-                            selectedImage = images.first
-                            showCamera = false
-                        },
-                        onCancel: {showCamera = false}
-                    )
+            }
+            .onChange(of:selectedImage){
+                
+                Task{
+                    guard let image = selectedImage else {return}
                     
-                    
-                    .ignoresSafeArea()
-                    Spacer()
-                    Button("Kapat"){showCamera = false}
-                }
-                .photosPicker(isPresented: $showGallery, selection: $selectedItem,matching: .images)
-                .onChange(of:selectedItem){//selectedItem değeri değiştiği zaman haber verir.
-                    //Fotoğraf data olarak yüklenir.Daha sonra resme çevrilir daha sonra ekranda gösterilen değişkene ata.
-                    Task{
-                        if let data = try? await selectedItem?.loadTransferable(type: Data.self) , let image = UIImage(data: data) {
-                            selectedImage = image
-                        }
-                    }
-                }
-                .onChange(of:selectedImage){
-                    
-                    Task{
-                        guard let image = selectedImage else {return}
+                    do{
                         
-                        do{
-                            
-                            let pieces = try await ReceiptTextRecognizer().recognizeText(in: image)
-                            let parser = ReceiptParser()
-                            let lines = parser.buildRows(from: pieces)
+                        let pieces = try await ReceiptTextRecognizer().recognizeText(in: image)
+                        let parser = ReceiptParser()
+                        let lines = parser.buildRows(from: pieces)
                         
-
-                            print("Toplam \(lines.count) satır")
+                        
+                        print("Toplam \(lines.count) satır")
+                        
+                        for (index,line) in lines.enumerated() {
+                            print("\(index + 1). satır: \(line)")
                             
-                            for (index,line) in lines.enumerated() {
-                                print("\(index + 1). satır: \(line)")
-                                
-                            }
-                            
-                            draft = Receipt(
-                                storeName: parser.parseStoreName(from: lines) ?? "Mağaza Adı Bulunamadı",
-                                date: parser.parseDate(from: lines) ?? .now,
-                                amount: parser.parseTotal(from: lines) ?? 0,
-                                items: parser.parseItems(from: lines)
-                            )
                         }
-                        catch{
-                            print(error)
-                        }
+                        
+                        draft = Receipt(
+                            storeName: parser.parseStoreName(from: lines) ?? "Mağaza Adı Bulunamadı",
+                            date: parser.parseDate(from: lines) ?? .now,
+                            amount: parser.parseTotal(from: lines) ?? 0,
+                            items: parser.parseItems(from: lines)
+                        )
+                    }
+                    catch{
+                        print(error)
                     }
                 }
+            }
             
             .sheet(item: $draft){receipt in
                 ReceiptReviewView(receipt: receipt, onSave: {savedReceipt in
@@ -137,15 +139,30 @@ struct ReceiptListView: View {
             }
             .overlay(alignment:.bottomTrailing){
                 Button{
-                    showGallery = true
+                    isShowingDialog = true
+                    
                     
                 }label:{
                     Image(systemName: "camera.fill")
                         .font(.title2)
-                        .foregroundStyle(Color(.black))
+                        .foregroundStyle(Color(.white))
                         .frame(width:50,height: 50)
                         .background(Color(.systemGreen),in: Circle())
                     
+                }.confirmationDialog(
+                    "Fotoğraf Kaynağını Seçin",
+                    isPresented: $isShowingDialog,
+                    titleVisibility: .visible
+                ){
+                    Button("Fotoğraf Çek"){
+                        showCamera = true
+                    }
+                    Button("Galeriden Seç"){
+                        showGallery = true
+                    }
+                    Button("İptal",role:.cancel){
+                        
+                    }
                 }
                 .padding()
             }
@@ -165,7 +182,7 @@ struct ReceiptListView: View {
             .padding(.horizontal)
         }
     }
-
+    
     private var emptyState: some View{
         ContentUnavailableView{
             Label("Henüz fiş yok", systemImage: "receipt")
@@ -212,13 +229,13 @@ struct ReceiptListView: View {
 @ViewBuilder
 private func receiptSection(_ title: String,_ list: [Receipt]) -> some View {
     if !list.isEmpty {
-            Text(title)
+        Text(title)
             .font(.subheadline).bold()
             .foregroundStyle(.secondary)
             .textCase(.uppercase)
             .padding(.horizontal)
-            ReceiptSummary(receipts: list)
-        }
+        ReceiptSummary(receipts: list)
+    }
 }
 
 

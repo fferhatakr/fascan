@@ -10,6 +10,8 @@ import SwiftUI
 
 
 struct ReceiptDetailView: View {
+    @Environment(\.dismiss) private var dismiss
+    @State var showDeleteConfirmation = false
     let receipt: Receipt
     
     var sortedItems: [ReceiptItem] {
@@ -17,6 +19,8 @@ struct ReceiptDetailView: View {
             a.price > b.price
         }
     }
+    
+    let onDelete: () -> Void
     var body: some View {
         List {
             Section {
@@ -38,11 +42,25 @@ struct ReceiptDetailView: View {
                 }
             }
             Section{
+                /*
                 Button("Fişi Düzenle", role: .confirm){
                     //11.Adımda gelicek
-                }
+                }*/
                 Button("Fişi sil", role: .destructive){
-                    //11.Adımda gelicek
+                    showDeleteConfirmation = true
+                }.confirmationDialog(
+                    "Silinsin mi?",
+                    isPresented: $showDeleteConfirmation,
+                    titleVisibility: .visible
+                ){
+                    Button("Sil",role: .destructive){
+                        onDelete()
+                        dismiss()
+                    }
+                    Button("Vazgeç",role:.cancel){
+                        showDeleteConfirmation = false
+                        dismiss()
+                    }
                 }
             }
         }
@@ -50,5 +68,3 @@ struct ReceiptDetailView: View {
     
 }
 
-#Preview {
-    NavigationStack { ReceiptDetailView(receipt: Receipt.samples[0]) } }
