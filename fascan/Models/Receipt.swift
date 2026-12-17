@@ -1,22 +1,34 @@
 //
-//  Recaipt.swift
+//  Receipt.swift
 //  fascan
 //
 //  Created by Ferhat on 2.11.2026.
 //
-import SwiftUI
+import Foundation
+import SwiftData
 
-struct Receipt: Identifiable, Hashable {
-    let id = UUID()
+@Model
+final class Receipt {
     var storeName: String
     var date: Date
     var amount: Decimal
-    var items: [ReceiptItem]
+    @Relationship(deleteRule:.cascade) var items: [ReceiptItem]
+    init(storeName:String,date:Date,amount:Decimal,items:[ReceiptItem]){
+        self.storeName = storeName
+        self.date = date
+        self.amount = amount
+        self.items = items
+    }
 }
 
-
-struct ReceiptItem: Identifiable, Hashable {
-    let id = UUID()
+@Model
+final class  ReceiptItem{
     var name: String
     var price: Decimal
+    init(
+        name: String,
+        price: Decimal) {
+        self.name = name
+        self.price = price
+    }
 }

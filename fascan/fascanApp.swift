@@ -6,6 +6,7 @@
 //
 
 import SwiftUI
+import SwiftData
 
 @main
 struct fascanApp: App {
@@ -17,7 +18,7 @@ struct fascanApp: App {
             }else{
                 OnboardingView()
             }
-        }
+        }.modelContainer(for:Receipt.self)
     }
 }
 

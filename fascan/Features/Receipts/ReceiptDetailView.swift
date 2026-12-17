@@ -6,11 +6,12 @@
 //
 
 import SwiftUI
-
+import SwiftData
 
 
 struct ReceiptDetailView: View {
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.modelContext) private var modelContext
     @State var showDeleteConfirmation = false
     let receipt: Receipt
     
@@ -20,7 +21,6 @@ struct ReceiptDetailView: View {
         }
     }
     
-    let onDelete: () -> Void
     var body: some View {
         List {
             Section {
@@ -54,7 +54,7 @@ struct ReceiptDetailView: View {
                     titleVisibility: .visible
                 ){
                     Button("Sil",role: .destructive){
-                        onDelete()
+                        modelContext.delete(receipt)
                         dismiss()
                     }
                     Button("Vazgeç",role:.cancel){

@@ -8,13 +8,16 @@
 import SwiftUI
 import PhotosUI
 import Vision
+import SwiftData
+
 struct ReceiptListView: View {
+    @Environment(\.modelContext) private var modelContext
     @State private var isShowingDialog: Bool = false
     @State private var showCamera: Bool = false
     @State private var showGallery = false
     @State private var selectedItem: PhotosPickerItem?
     @State private var selectedImage:UIImage?
-    @State private var receipts = Receipt.samples
+    @Query(sort: \Receipt.date,order: .reverse) private var receipts: [Receipt]
     @State private var draft: Receipt?
     
     var thisMonthReceipts:  [Receipt] {
@@ -65,11 +68,9 @@ struct ReceiptListView: View {
                 }
             }
             .navigationTitle("Fişler")
-            .navigationDestination(for: Receipt.self) { receipt in
-                ReceiptDetailView(receipt: receipt,onDelete: {
-                    receipts.removeAll(where:{$0.id == receipt.id})
-                })
-            }
+             .navigationDestination(for: Receipt.self) { receipt in
+                 ReceiptDetailView(receipt: receipt)
+             }
             .background(Color(.systemGroupedBackground))
             .fullScreenCover(isPresented: $showCamera){
                 DocumentScannerView(
@@ -128,7 +129,8 @@ struct ReceiptListView: View {
             
             .sheet(item: $draft){receipt in
                 ReceiptReviewView(receipt: receipt, onSave: {savedReceipt in
-                    receipts.append(savedReceipt)
+                    modelContext.insert(savedReceipt)
+                    try? modelContext.save()
                     draft = nil
                 }, onCancel: {
                     draft = nil
