@@ -11,6 +11,11 @@ struct SummaryCard: View {
     var date: Date
     var totalExpenditure: Decimal
     var receiptCount: Int
+    var linearGradient = LinearGradient(
+        colors: [Color.green.opacity(0.18),Color(.secondarySystemGroupedBackground)
+    ],
+    startPoint: .topTrailing,
+    endPoint: .bottomTrailing)
     var body: some View {
         VStack(alignment:.leading,spacing: 8){
             Text("\(date.formatted(.dateTime.month(.wide).year())) • Toplam harcama")
@@ -22,10 +27,21 @@ struct SummaryCard: View {
                 // TODO: Harcama sekmesi gelince "Özeti Gör" butonunu geri ekleyeceğim (v1.1)
             }
         }
-        .padding(.all,20)
+        .padding(24)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(Color(.secondarySystemGroupedBackground),in:RoundedRectangle(cornerRadius: 16))
-        .shadow(color: Color.primary.opacity(0.05), radius: 10, x:0, y: 4)
+        .background {
+            LinearGradient(
+                colors: [Color.green.opacity(0.18), Color(.secondarySystemGroupedBackground)],
+                startPoint: .topTrailing,
+                endPoint: .bottomLeading
+            )
+            
+        }
+        .clipShape(RoundedRectangle(cornerRadius: 20))
+        .overlay(
+            RoundedRectangle(cornerRadius: 20)
+                .stroke(Color.green.opacity(0.15), lineWidth: 1)
+        )
     }
 }
 

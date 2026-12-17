@@ -161,6 +161,7 @@ struct ReceiptListView: View {
                         
                     }
                 }
+                .accessibilityLabel("Fiş tara")
                 .padding()
             }
             
@@ -224,13 +225,16 @@ struct ReceiptListView: View {
 }
 
 @ViewBuilder
-private func receiptSection(_ title: String,_ list: [Receipt]) -> some View {
+private func receiptSection(_ title: String, _ list: [Receipt]) -> some View {
     if !list.isEmpty {
-        Text(title)
-            .font(.subheadline).bold()
-            .foregroundStyle(.secondary)
-            .textCase(.uppercase)
-            .padding(.horizontal)
+        HStack(spacing: 8) {
+            RoundedRectangle(cornerRadius: 2)
+                .fill(Color.green)
+                .frame(width: 4, height: 18)
+            Text(title)
+                .font(.title3.bold())
+        }
+        .padding(.top, 8)
         ReceiptSummary(receipts: list)
     }
 }
@@ -239,6 +243,7 @@ private func receiptSection(_ title: String,_ list: [Receipt]) -> some View {
 #Preview {
     ReceiptListView()
 }
+
 
 
 

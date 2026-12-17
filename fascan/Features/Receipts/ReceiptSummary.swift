@@ -17,12 +17,21 @@ struct ReceiptSummary : View {
             ForEach(receipts){ receipt in
                 NavigationLink(value: receipt){
                     VStack(spacing:0){
-                        HStack(alignment:.center){
+                        HStack(alignment:.center,spacing: 12){
+                            VStack(spacing: 0) {
+                                Text(receipt.date.formatted(.dateTime.day()))
+                                    .font(.title3.bold())
+                                Text(receipt.date.formatted(.dateTime.month(.abbreviated).locale(Locale(identifier: "tr_TR"))))
+                                    .font(.caption).foregroundStyle(Color.secondary)
+                            }
+                            .foregroundStyle(Color.primary)
+                            .frame(width: 48, height: 48)
+                            .background(Color(.systemGray6), in: RoundedRectangle(cornerRadius: 12))
                             VStack(alignment:.leading,spacing: 4){
                                 Text(receipt.storeName)
                                     .font(.system(size: 18,weight: .medium))
                                     .foregroundColor(.primary)
-                                Text("\(receipt.date.formatted(.dateTime.day().month(.wide))) • \(receipt.items.count) kalem")
+                                Text("\(receipt.items.count) kalem")
                                     .font(.system(size: 14, weight: .regular))
                                     .foregroundColor(.secondary)
                             }
