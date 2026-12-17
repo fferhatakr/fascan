@@ -8,8 +8,8 @@
 import SwiftUI
 
 struct ReceiptReviewView: View {
-    @State var receipt: Receipt
-    let onSave: (Receipt) -> Void
+    @State var receipt: ReceiptDraft
+    let onSave: (ReceiptDraft) -> Void
     let onCancel: () -> Void
     
     var itemsTotal: Decimal {
@@ -65,7 +65,7 @@ struct ReceiptReviewView: View {
                         indexSet in receipt.items.remove(atOffsets: indexSet)
                     }
                     Button("Kalem ekle",systemImage: "plus"){
-                        receipt.items.append(ReceiptItem(name:"",price:0))
+                        receipt.items.append(ReceiptItemDraft(name:"",price:0))
                     }
                     
                 } header: {

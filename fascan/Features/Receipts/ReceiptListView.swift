@@ -18,7 +18,7 @@ struct ReceiptListView: View {
     @State private var selectedItem: PhotosPickerItem?
     @State private var selectedImage:UIImage?
     @Query(sort: \Receipt.date,order: .reverse) private var receipts: [Receipt]
-    @State private var draft: Receipt?
+    @State private var draft: ReceiptDraft?
     
     var thisMonthReceipts:  [Receipt] {
         receipts.filter{receipt in
@@ -114,7 +114,7 @@ struct ReceiptListView: View {
                             
                         }
                         
-                        draft = Receipt(
+                        draft = ReceiptDraft(
                             storeName: parser.parseStoreName(from: lines) ?? "Mağaza Adı Bulunamadı",
                             date: parser.parseDate(from: lines) ?? .now,
                             amount: parser.parseTotal(from: lines) ?? 0,
@@ -129,7 +129,7 @@ struct ReceiptListView: View {
             
             .sheet(item: $draft){receipt in
                 ReceiptReviewView(receipt: receipt, onSave: {savedReceipt in
-                    modelContext.insert(savedReceipt)
+                    modelContext.insert(savedReceipt.makeReceipt())
                     try? modelContext.save()
                     draft = nil
                 }, onCancel: {

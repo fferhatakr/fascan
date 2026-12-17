@@ -103,13 +103,13 @@ struct ReceiptParser {
     }
     
     
-    func parseItems(from rows: [String]) -> [ReceiptItem] {
-        var items: [ReceiptItem] = []
+    func parseItems(from rows: [String]) -> [ReceiptItemDraft] {
+        var items: [ReceiptItemDraft] = []
         let nonItemWords = ["TOPLAM", "KDV", "KREDİ", "KREDI", "NAKİT", "PARA ÜSTÜ", "TUTAR"]
         for row in rows {
             if parseAmount(row) != nil && !nonItemWords.contains(where: {word in row.contains(word)}) {
                 let name = row.split(separator: " ").dropLast(2).joined(separator: " ")
-                items.append(ReceiptItem(name: name, price: parseAmount(row)!))
+                items.append(ReceiptItemDraft(name: name, price: parseAmount(row)!))
             }
         }
         return items
