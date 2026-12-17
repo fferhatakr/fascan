@@ -8,7 +8,7 @@
 import SwiftUI
 
 extension Receipt {
-    static let samples: [Receipt] = [
+    static var samples: [Receipt] = [
         // Toplam bilerek tutmuyor: kalemler 618,25, fiş 642,75 → uyarı testi için
         Receipt(storeName: "Migros", date: daysAgo(1), amount: tl("642.75"), items: [
             ReceiptItem(name: "SUT 1L TAM YAG", price: tl("42.50")),

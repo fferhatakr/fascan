@@ -94,3 +94,6 @@ struct ReceiptReviewView: View {
 }
 
 
+#Preview {
+    ReceiptReviewView(receipt: ReceiptDraft(storeName: "Sok", date: .now, amount: 1.0, items: []),onSave: { _ in },onCancel: {})
+}

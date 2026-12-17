@@ -68,3 +68,6 @@ struct ReceiptDetailView: View {
     
 }
 
+#Preview {
+    ReceiptDetailView(receipt: Receipt(storeName: "SOK", date: .now, amount: 1.0, items: [])).modelContainer(PreviewData.makeContainer())
+}

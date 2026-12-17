@@ -243,7 +243,7 @@ private func receiptSection(_ title: String, _ list: [Receipt]) -> some View {
 
 
 #Preview {
-    ReceiptListView()
+    ReceiptListView().modelContainer(PreviewData.makeContainer())
 }
 
 
