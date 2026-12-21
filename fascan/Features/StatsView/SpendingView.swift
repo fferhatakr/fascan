@@ -50,6 +50,11 @@ struct SpendingView:View{
         return months
     }
     
+    var topReceipts: [Receipt]{
+        
+        return Array(monthReceipts.sorted{$0.amount > $1.amount}.prefix(3))
+    }
+    
     func total(in month:Date) ->Decimal{
         var total: Decimal = 0
         let monthReceipts = receipts.filter{ receipt in
@@ -60,6 +65,8 @@ struct SpendingView:View{
         }
         return total
     }
+    
+    
     
 
     var body: some View {
@@ -124,12 +131,30 @@ struct SpendingView:View{
                     .padding(20)
                     .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 20))
                     .padding(.top, 16)
-
+                    
+                    if !topReceipts.isEmpty {
+                        HStack(spacing: 8) {
+                            RoundedRectangle(cornerRadius: 2)
+                                .fill(Color.green)
+                                .frame(width: 4, height: 18)
+                            Text("En Büyük Fişler")
+                                .font(.title3.bold())
+                        }
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .padding(.top, 8)
+                        ReceiptSummary(receipts: topReceipts)
+                    }
                 }
                 .padding(.horizontal, 24)
                 .padding(.top, 16)
+               
+
             }.background(Color(.systemGroupedBackground))
+            
             .navigationTitle("Özet")
+            .navigationDestination(for: Receipt.self , destination: { receipt in
+                ReceiptDetailView(receipt:receipt)
+            })
         }
     }
 }
