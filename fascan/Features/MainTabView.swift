@@ -14,7 +14,7 @@ struct MainTabView: View {
                 .tabItem{Label("Fişler",systemImage: "receipt")}
             Text("Yakında")
                 .tabItem{Label("Harcama",systemImage: "chart.bar")}
-            Text("Yakında")
+            SettingsView()
                 .tabItem{Label("Ayarlar",systemImage: "gear")}
         }
     }
