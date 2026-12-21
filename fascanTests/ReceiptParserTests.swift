@@ -142,6 +142,22 @@ struct ReceiptParserTests {
             "TOPLAM *342,66"
         ]
         #expect((parser.parseItems(from: rows)).count == 4)
+        #expect(parser.parseItems(from:rows).last?.name == "INCE KESTANE")
 
     }
+    
+    @Test func detectsVatTokens(){
+        #expect(parser.isVatToken("%01"))
+        #expect(parser.isVatToken("%1"))
+        #expect(parser.isVatToken("%20"))
+        #expect(!parser.isVatToken("30gr"))
+        #expect(!parser.isVatToken("1L"))
+        #expect(!parser.isVatToken("8"))
+        #expect(!parser.isVatToken("KESTANE"))
+        withKnownIssue("Vision % işaretini yanlış okuyunca KDV tanınmıyor") {
+            #expect(parser.isVatToken("510"))
+        }
+    }
+    
+   
 }

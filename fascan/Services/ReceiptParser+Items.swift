@@ -13,7 +13,11 @@ extension ReceiptParser{
         let nonItemWords = ["TOPLAM", "KDV", "KREDİ", "KREDI", "NAKİT", "PARA ÜSTÜ", "TUTAR"]
         for row in rows {
             if parseAmount(row) != nil && !nonItemWords.contains(where: {word in row.contains(word)}) && !isUnitPriceLine(row) {
-                let name = row.split(separator: " ").dropLast(2).joined(separator: " ")
+                var words = row.split(separator: " ").dropLast()
+                if let last = words.last, isVatToken(String(last)) {
+                    words = words.dropLast()
+                }
+                let name = words.joined(separator: " ")
                 items.append(ReceiptItemDraft(name: name, price: parseAmount(row)!))
             }
         }
@@ -22,7 +26,12 @@ extension ReceiptParser{
     
     
     func isUnitPriceLine(_ line: String)-> Bool{
-        var upperLine = line.uppercased()
-        return upperLine.contains(" X ")
+        return line.uppercased().contains(" X ")
     }
+    
+    
+    func isVatToken(_ word: String) -> Bool{
+        return word.hasPrefix("%")
+    }
+    
 }
