@@ -169,6 +169,24 @@ struct ReceiptParserTests {
         ]
         #expect(parser.parseItems(from: rows).count == 2)
     }
+
+    
+    @Test func itemUseNameFromPreviousLine(){
+        let rows = [
+            "SWAR SİLİKON TABANCASI",
+            "*125,00",
+            "CERESİT ŞEFFAF SİLİKON 280GR CSZ",
+            "%20 *125,00",
+            "TOPLAM *250,00"
+        ]
+        let parserItems =  parser.parseItems(from:rows)
+        #expect(parserItems.first?.name == "SWAR SİLİKON TABANCASI")
+        #expect(parserItems.last?.name == "CERESİT ŞEFFAF SİLİKON 280GR CSZ")
+        #expect(parserItems.count == 2)
+        #expect(parserItems.first?.price == Decimal(125))
+        #expect(parserItems.last?.price == Decimal(125))
+
+    }
     
    
 }
