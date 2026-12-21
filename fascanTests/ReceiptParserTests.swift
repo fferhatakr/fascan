@@ -120,4 +120,28 @@ struct ReceiptParserTests {
         #expect(items.last?.price == Decimal(string: "19.75"))
         
     }
+    
+    
+    @Test func detectsUnitPriceLines(){
+      
+        #expect(parser.isUnitPriceLine("0,360 KG X 299,90 TL"))
+        #expect(parser.isUnitPriceLine("1 Adet x 50,00 TL/Adet"))
+        #expect(!parser.isUnitPriceLine("XL TİŞÖRT %20 *99,90"))
+        #expect(!parser.isUnitPriceLine("KINDER PINGUI 30GR %01 *25,75"))
+    }
+    
+    @Test func itemsSkipUnitPriceLines(){
+        let rows = [
+            "EKER ILT PET SIŞE AYRAN %1 *79,90",
+            "EKER PROBIYOTIK KEFIR 1 LT %1 *129,90",
+            "SARELLE HINDISTAN CEVIZLI %1 *24,90",
+            "33 gr",
+            "0,360 KG X 299,90 TL",
+            "INCE KESTANE *107,96",
+            "TOPKDV *3,39",
+            "TOPLAM *342,66"
+        ]
+        #expect((parser.parseItems(from: rows)).count == 4)
+
+    }
 }
