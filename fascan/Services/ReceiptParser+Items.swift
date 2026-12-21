@@ -12,6 +12,10 @@ extension ReceiptParser{
         var items: [ReceiptItemDraft] = []
         let nonItemWords = ["TOPLAM", "KDV", "KREDİ", "KREDI", "NAKİT", "PARA ÜSTÜ", "TUTAR"]
         for row in rows {
+            let upperRow = row.uppercased()
+            if upperRow.contains("TOPLAM") || upperRow.contains("TOPKDV"){
+                break
+            }
             if parseAmount(row) != nil && !nonItemWords.contains(where: {word in row.contains(word)}) && !isUnitPriceLine(row) {
                 var words = row.split(separator: " ").dropLast()
                 if let last = words.last, isVatToken(String(last)) {
@@ -33,5 +37,4 @@ extension ReceiptParser{
     func isVatToken(_ word: String) -> Bool{
         return word.hasPrefix("%")
     }
-    
 }

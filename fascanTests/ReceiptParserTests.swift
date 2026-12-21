@@ -158,6 +158,17 @@ struct ReceiptParserTests {
             #expect(parser.isVatToken("510"))
         }
     }
+    @Test func itemsStopAtTotal(){
+        let rows = [
+            "KOLA ŞİŞE %10 50,00",
+            "AYRAN %10 50,00",
+            "TOPLAM KDV 52,74 TL",
+            "TOPLAM 580,00 TL",
+            "Pluxee 580,00 TL",
+            "TUTAR 580,00 TL"
+        ]
+        #expect(parser.parseItems(from: rows).count == 2)
+    }
     
    
 }
