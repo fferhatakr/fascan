@@ -9,8 +9,7 @@ struct SettingsView: View {
     @Query private var receipts: [Receipt]
     @State private var showDeleteConfirmation = false
 
-    // TODO: 4. günde GitHub Pages'teki gizlilik sayfasının adresiyle değiştir
-    private let privacyPolicyURL = URL(string: "https://github.com/fferhatakr/fascan")!
+    private let privacyPolicyURL = URL(string: "https://fferhatakr.github.io/fascan/privacy")!
 
     private var cameraStatus: String {
         switch AVCaptureDevice.authorizationStatus(for: .video) {

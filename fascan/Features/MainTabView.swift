@@ -12,7 +12,7 @@ struct MainTabView: View {
         TabView{
             ReceiptListView()
                 .tabItem{Label("Fişler",systemImage: "receipt")}
-            Text("Yakında")
+            SpendingView()
                 .tabItem{Label("Harcama",systemImage: "chart.bar")}
             SettingsView()
                 .tabItem{Label("Ayarlar",systemImage: "gear")}
