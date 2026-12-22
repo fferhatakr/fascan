@@ -19,7 +19,7 @@
     <th>Fişi kontrol et</th>
   </tr>
   <tr>
-    <td><img src="docs/screenshots/onboarding.png" width="240" alt="Tanıtım ekranı"></td>
+    <td><img src="docs/screenshots/spending.png" width="240" alt="Harcama ekranı"></td>
     <td><img src="docs/screenshots/list.png" width="240" alt="Fiş listesi"></td>
     <td><img src="docs/screenshots/review.png" width="240" alt="Fişi kontrol et ekranı"></td>
   </tr>
@@ -46,9 +46,9 @@ fascan, market fişlerini iPhone'un kamerasıyla tarar, metni cihazın üzerinde
 | Cihaz üzerinde metin tanıma (Türkçe karakter desteğiyle) | Tamamlandı |
 | Kaydetmeden önce kontrol ekranı: tüm alanlar düzenlenebilir | Tamamlandı |
 | Kalem toplamı ile fiş toplamı tutmazsa uyarı | Tamamlandı |
-| Mağaza, tarih, toplam ve kalemleri otomatik ayırma | Geliştiriliyor |
-| Kalıcı kayıt | Planlandı |
-| Aylık ve mağaza bazlı harcama özeti | Planlandı |
+| Mağaza, tarih, toplam ve kalemleri otomatik ayırma | Tamamlandı |
+| Kalıcı kayıt | Tamamlandı |
+| Aylık ve mağaza bazlı harcama özeti | Tamamlandı |
 
 ## Nasıl çalışır
 
