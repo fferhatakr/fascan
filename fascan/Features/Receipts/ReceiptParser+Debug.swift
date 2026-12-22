@@ -46,8 +46,6 @@ extension ReceiptParser {
         String(repeating: " ", count: max(0, width - text.count)) + text
     }
 
-    private func padRight(_ text: String, _ width: Int) -> String {
-        text + String(repeating: " ", count: max(0, width - text.count))
-    }
+  
 }
 #endif
