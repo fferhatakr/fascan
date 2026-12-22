@@ -107,12 +107,9 @@ struct ReceiptListView: View {
                         let lines = parser.buildRows(from: pieces)
                         
                         
-                        print("Toplam \(lines.count) satır")
-                        
-                        for (index,line) in lines.enumerated() {
-                            print("\(index + 1). satır: \(line)")
-                            
-                        }
+                        #if DEBUG
+                        parser.printDebugReport(rows: lines)
+                        #endif
                         
                         draft = ReceiptDraft(
                             storeName: parser.parseStoreName(from: lines) ?? "Mağaza Adı Bulunamadı",
