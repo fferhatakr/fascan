@@ -14,14 +14,14 @@
 
 <table>
   <tr>
-    <th>Tanıtım</th>
-    <th>Fiş listesi</th>
+    <th>Fiş Listesi</th>
+    <th>Harcama Ekranı</th>
     <th>Fişi kontrol et</th>
   </tr>
   <tr>
-    <td><img src="docs/screenshots/spending.png" width="240" alt="Harcama ekranı"></td>
-    <td><img src="docs/screenshots/list.png" width="240" alt="Fiş listesi"></td>
-    <td><img src="docs/screenshots/review.png" width="240" alt="Fişi kontrol et ekranı"></td>
+      <td><img src="docs/screenshots/list.png" width="240" alt="Fiş Listesi"></td>
+    <td><img src="docs/screenshots/spending.png" width="240" alt="Harcama Ekranı"></td>
+    <td><img src="docs/screenshots/review.png" width="240" alt="Fişi kontrol et"></td>
   </tr>
 </table>
 

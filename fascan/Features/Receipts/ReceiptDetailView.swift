@@ -38,6 +38,7 @@ struct ReceiptDetailView: View {
                         Text(item.name).monospaced(true)
                         Spacer()
                         Text("\(item.price.formatted(.currency(code: "TRY")))")
+                            .foregroundStyle(item.price < 0 ? .green : .primary)
                     }
                 }
             }

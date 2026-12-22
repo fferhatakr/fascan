@@ -22,6 +22,11 @@ extension ReceiptParser {
         return nil
     }
     
+    func normalize(_ text: String) -> String {
+        text.uppercased(with: Locale(identifier: "tr_TR"))
+            .folding(options:.diacriticInsensitive,locale: Locale(identifier: "tr_TR"))
+    }
+    
     func parseStoreName(from lines: [String]) -> String? {
         let knownStores = [
             "MİGROS": "Migros",
@@ -42,11 +47,12 @@ extension ReceiptParser {
             "KÖFTECİ YUSUF": "Köfteci Yusuf",
         ]
         for line in lines.prefix(5){
-            let upperLine = line.uppercased(with: Locale(identifier: "tr_TR"))
+            let normalizedLine = normalize(line)
             for (key,name) in knownStores {
-                if upperLine.contains(key){
-                    return name
-                }
+                let normalizedKey = normalize(key)
+                if normalizedLine.range(of: "\\b\(normalizedKey)\\b", options: .regularExpression) != nil {
+                        return name
+                    }
             }
             
         }

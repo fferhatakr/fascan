@@ -46,8 +46,14 @@ extension ReceiptParser{
                 if name.isEmpty , let pending = pendingName {
                     name = pending
                 }
+                
+                // İndirim satırları (ör. Migros Money indirimi) negatif fiyatlı kalem olarak eklenir
                 if !name.isEmpty {
-                    items.append(ReceiptItemDraft(name: name, price: parseAmount(row)!))
+                    var price = parseAmount(row)!
+                    if isDiscountLine(row) {
+                        price = -abs(price)
+                    }
+                    items.append(ReceiptItemDraft(name: name, price: price))
                 }
                 
                 // Kullanılmayan bekleyen ad (ör. "33 gr") ilgisiz bir kaleme yapışmasın.
@@ -66,5 +72,12 @@ extension ReceiptParser{
     
     func isVatToken(_ word: String) -> Bool{
         return word.hasPrefix("%")
+    }
+    
+    
+    func isDiscountLine(_ line: String) -> Bool {
+        let discountWords = ["İNDİRİ", "INDIRI", "PROMOSYON"]
+        let upper = line.uppercased(with: Locale(identifier: "tr_TR"))
+        return discountWords.contains(where: {upper.contains($0)})
     }
 }

@@ -188,5 +188,28 @@ struct ReceiptParserTests {
 
     }
     
+    
+    @Test func discountLineBecomesNegativeItem() throws {
+        let rows = ["SUT 1L TAM YAG 42,50", "MONEY KART 110TL INDIRI -110,00"]
+        let items = parser.parseItems(from: rows)
+        #expect(items.count == 2)
+        #expect(items[1].price == Decimal(-110))
+            
+    }
+    
+    @Test func storeDoesNotMatchInsideWords() {
+        let store = parser.parseStoreName(from: ["1234 SOKAK NO:5","LEZZET DURAGI"])
+
+        #expect(store != "ŞOK")
+        
+    }
+    
+    @Test func storeMatchesWithoutDiacritics(){
+        let storeOne = parser.parseStoreName(from: ["MIGROS"])
+        let storeTwo = parser.parseStoreName(from: ["SOK MARKETLER"])
+        #expect(storeOne == "Migros")
+        #expect(storeTwo == "ŞOK")
+    }
+    
    
 }
