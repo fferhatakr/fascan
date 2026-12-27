@@ -1,102 +1,108 @@
 <div align="center">
 
-![Platform](https://img.shields.io/badge/platform-iOS%2026-000000?style=for-the-badge&logo=apple&logoColor=white)
-![Swift](https://img.shields.io/badge/swift-6-F05138?style=for-the-badge&logo=swift&logoColor=white)
-![SwiftUI](https://img.shields.io/badge/ui-SwiftUI-0A84FF?style=for-the-badge&logo=swift&logoColor=white)
-![Vision](https://img.shields.io/badge/ocr-Vision-34C759?style=for-the-badge&logo=apple&logoColor=white)
-![Privacy](https://img.shields.io/badge/veri-cihazda%20kal%C4%B1r-8E8E93?style=for-the-badge)
+![iOS 26](https://img.shields.io/badge/iOS-26-000000?style=flat-square&logo=apple&logoColor=white)
+![Swift 6](https://img.shields.io/badge/Swift-6-F05138?style=flat-square&logo=swift&logoColor=white)
+![SwiftUI](https://img.shields.io/badge/UI-SwiftUI-0A84FF?style=flat-square&logo=swift&logoColor=white)
+![SwiftData](https://img.shields.io/badge/storage-SwiftData-5E5CE6?style=flat-square)
+![Tests](https://github.com/fferhatakr/fascan/actions/workflows/tests.yml/badge.svg)
 
-<h1>fascan</h1>
+# fascan
 
-<h3>Cihaz Üzerinde Çalışan Market Fişi Takibi</h3>
+**On-device receipt scanner for Turkish grocery receipts.**
 
-<p><i>Market fişini tara, paranın nereye gittiğini gör.</i></p>
+Scan a receipt, check what was read, and see where your money goes.
+No account, no server, no analytics.
 
-<table>
-  <tr>
-    <th>Fiş Listesi</th>
-    <th>Harcama Ekranı</th>
-    <th>Fişi kontrol et</th>
-  </tr>
-  <tr>
-      <td><img src="docs/screenshots/list.png" width="240" alt="Fiş Listesi"></td>
-    <td><img src="docs/screenshots/spending.png" width="240" alt="Harcama Ekranı"></td>
-    <td><img src="docs/screenshots/review.png" width="240" alt="Fişi kontrol et"></td>
-  </tr>
-</table>
+<img src="docs/screenshots/demo.gif" width="258" alt="Scanning a receipt with fascan">
 
 </div>
 
 ---
 
-## Nedir?
+## Why
 
-fascan, market fişlerini iPhone'un kamerasıyla tarar, metni cihazın üzerinde okur ve harcamaları düzenli bir listeye dönüştürür. Hesap açmak gerekmez, sunucu yoktur; fişler telefondan hiçbir yere gönderilmez.
+A receipt shows where you shop, when, and what you buy. Most expense apps send receipt photos to a cloud OCR service.
+fascan reads them on the phone with Apple's Vision framework and keeps everything in local storage.
 
-> **Durum:** Aktif geliştirme. Tarama, metin tanıma ve kontrol ekranı çalışıyor; metni yapılandırılmış veriye dönüştürme ve kalıcı kayıt sırada. Ayrıntılar için [Yol haritası](#yol-haritası).
+## Features
 
----
+- Scan with the camera (VisionKit document scanner: edge detection, perspective correction) or pick a photo
+- On-device text recognition with Turkish language settings and receipt-specific vocabulary
+- Automatic extraction of store, date, total and line items, including discounts and two-line items
+- Review screen before saving: every field is editable, and a warning appears when the item total doesn't match the printed total
+- Monthly summary: month-over-month change, 6-month chart, largest receipts of the month
+- Delete a single receipt or all receipts at once
 
-## Özellikler
-
-| Özellik | Durum |
-|---|---|
-| Kamerayla tarama; kenar algılama ve perspektif düzeltme | Tamamlandı |
-| Galeriden fiş fotoğrafı seçme | Tamamlandı |
-| Cihaz üzerinde metin tanıma (Türkçe karakter desteğiyle) | Tamamlandı |
-| Kaydetmeden önce kontrol ekranı: tüm alanlar düzenlenebilir | Tamamlandı |
-| Kalem toplamı ile fiş toplamı tutmazsa uyarı | Tamamlandı |
-| Mağaza, tarih, toplam ve kalemleri otomatik ayırma | Tamamlandı |
-| Kalıcı kayıt | Tamamlandı |
-| Aylık ve mağaza bazlı harcama özeti | Tamamlandı |
-
-## Nasıl çalışır
+## How it works
 
 ```mermaid
 flowchart LR
-    A[Kamera<br/>VisionKit] --> C[UIImage]
-    B[Galeri<br/>PhotosPicker] --> C
-    C --> D[Metin tanıma<br/>Vision]
-    D --> E[Ayrıştırma<br/>geliştiriliyor]
-    E --> F[Kontrol ekranı<br/>SwiftUI Form]
-    F -->|Kaydet| G[Fiş listesi]
+    A[Camera<br/>VisionKit] --> C[UIImage]
+    B[Photos<br/>PhotosPicker] --> C
+    C --> D[Text recognition<br/>Vision]
+    D --> E[Row grouping<br/>boundingBox]
+    E --> F[Parsing<br/>ReceiptParser]
+    F --> G[Review<br/>ReceiptDraft]
+    G -->|Save| H[(SwiftData)]
 ```
 
-Kamera ve galeri aynı noktada birleşir: ikisi de tek bir `UIImage` üretir. Bu sayede metin tanıma, ayrıştırma ve kontrol adımları görüntünün kaynağından bağımsız çalışır ve tek bir kez yazılır.
+Camera and photo library meet at a single `UIImage`, so everything after that point is written once and doesn't care where the image came from.
+Step-by-step pipeline notes (in Turkish): [docs/fis-okuma-akisi.md](docs/fis-okuma-akisi.md)
 
-## Teknik kararlar
-Fişin okunmasından kaydedilmesine kadar bütün adımlar: [Fiş okuma akışı](docs/fis-okuma-akisi.md)
+## Technical decisions
 
-**Gizlilik: her şey cihazda.**
-Fişler satın alma alışkanlıklarını, gidilen mağazaları ve saatleri gösterir. Bu yüzden metin tanıma bir bulut servisi yerine Vision ile cihazda yapılıyor. Uygulama ağ isteği atmıyor ve hesap gerektirmiyor.
+**Rows are rebuilt from positions.**
+Vision returns text in blocks, not in reading order: product names, VAT rates and prices can arrive as separate groups.
+The parser uses each piece's `boundingBox` to group pieces on the same line, then sorts them left to right.
 
-**Para birimi için `Decimal`.**
-`Double`, 0,1 gibi değerleri tam olarak tutamaz; toplamlarda kuruş farkları oluşur. Tüm tutarlar `Decimal` olarak saklanıyor. `let x: Decimal = 642.75` yazımı değeri önce `Double`'dan geçirdiği için sabit değerler `Decimal(string:)` ile oluşturuluyor. Ekranda gösterim `formatted(.currency(code: "TRY"))` ile yapılıyor.
+**`Decimal` for money.**
+`Double` can't represent values like 0.1 exactly, which causes cent errors in totals. All amounts are `Decimal`,
+created with `Decimal(string:)` (a literal like `642.75` would pass through `Double` first).
 
-**Kaydetmeden önce kullanıcı onayı.**
-Metin tanıma rakamları yüksek doğrulukla okurken ürün adlarında hata yapabiliyor. Bu yüzden okunan veri doğrudan kaydedilmiyor; önce bir kontrol ekranında gösteriliyor. Ekran, kalemlerin toplamını fişte basılı toplamla karşılaştırıyor; fark varsa iki tutarı da gösteren bir uyarı çıkıyor. Kullanıcı bir fiyatı düzelttiğinde toplam yeniden hesaplanıyor ve uyarı kendiliğinden kalkıyor.
+**Review on a value-type draft.**
+OCR reads numbers well but makes mistakes in product names, so nothing is saved without the user's review.
+The review screen edits a `ReceiptDraft` struct; the SwiftData model is created only on Save. Cancel leaves the database untouched.
 
-**Düzenleme bir kopya üzerinde yapılıyor.**
-Kontrol ekranı fişin bir kopyasıyla çalışıyor ve sonucu `onSave(Receipt)` / `onCancel()` closure'larıyla geri bildiriyor. "Vazgeç" seçildiğinde orijinal veri hiç değişmemiş oluyor.
+**Turkish-aware matching.**
+Store names are normalized (Turkish uppercase + diacritic folding) and matched on whole words,
+so OCR output `MIGROS` matches `MİGROS`, while an address line containing `SOKAK` doesn't match `ŞOK`.
 
-**Satırların konuma göre yeniden kurulması.**
-Vision, fişteki metni okuma sırasına göre değil, bloklar halinde döndürüyor: ürün adları, KDV oranları ve fiyatlar ayrı gruplar olarak geliyor ve grupların sırası okumadan okumaya değişebiliyor. Bu nedenle ayrıştırıcı satır sırasına güvenmeyecek; her metin parçasının görüntüdeki konumunu (`boundingBox`) kullanarak aynı hizadaki parçaları tek satırda birleştirecek.
+**Discounts as negative items.**
+Discount lines (loyalty cards, promotions) are kept as items with a negative price, so the item total stays consistent with the printed total.
 
-**Türkçe ve alana özel kelimeler.**
-Tanıma dili `tr-TR` olarak sabitlendi ve `TOPLAM`, `KDV`, `KREDİ` gibi fişlere özgü kelimeler `customWords` ile tanıtıldı. `customWords` dil düzeltme açıkken çalıştığı için bu ayar açık tutuluyor.
+## Testing
 
+The parser is covered by unit tests written with Swift Testing, split by topic: amounts, dates, store names, items, row grouping and drafts.
+Problems found on real receipts are tracked as [GitHub Issues](https://github.com/fferhatakr/fascan/issues) and reproduced with a failing test before they are fixed.
 
-## Çalıştırma
+Test data uses sanitized lines only. No real receipts, ID numbers or card details are stored in this repository.
 
-**Gereksinimler:** Xcode 26, iOS 26
+## Privacy
 
-1. Depoyu klonla ve `fascan.xcodeproj` dosyasını aç.
-2. Bir simülatör veya cihaz seç, **⌘R** ile çalıştır.
+The app makes no network requests, needs no account and includes no third-party SDKs.
+[Privacy policy](https://fferhatakr.github.io/fascan/privacy)
 
-Kamera simülatörde çalışmaz. Simülatörde denemek için bir fiş fotoğrafını simülatör penceresine sürükle; fotoğraf galeriye eklenir ve uygulama içinden "Galeriden Seç" ile kullanılabilir. Kamerayla tarama için fiziksel bir iPhone gerekir.
+## Known limitations
+
+- Delivery-app order slips and receipts printed with cut-off edges
+- Table-style receipts (name on one line, quantity and price columns on the next)
+- Weighted items where the product name comes after the weight line
+- OCR noise inside amounts, such as `*54. , 95`
+
+Open problems are tracked in [Issues](https://github.com/fferhatakr/fascan/issues).
+
+## Running
+
+**Requirements:** Xcode 26, iOS 26
+
+1. Clone the repository and open `fascan.xcodeproj`.
+2. Choose a simulator or device and press **⌘R**.
+
+The camera doesn't work in the simulator. Drag a receipt photo onto the simulator window to add it to Photos,
+then use "Galeriden Seç" in the app. Camera scanning needs a physical iPhone.
 
 ---
 
 <p align="center">
-  Geliştiren <a href="https://github.com/fferhatakr">Ferhat Akar</a>
+  Built by <a href="https://github.com/fferhatakr">Ferhat Akar</a>
 </p>
