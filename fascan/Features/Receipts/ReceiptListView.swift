@@ -68,9 +68,9 @@ struct ReceiptListView: View {
                 }
             }
             .navigationTitle("Fişler")
-             .navigationDestination(for: Receipt.self) { receipt in
-                 ReceiptDetailView(receipt: receipt)
-             }
+            .navigationDestination(for: Receipt.self) { receipt in
+                ReceiptDetailView(receipt: receipt)
+            }
             .background(Color(.systemGroupedBackground))
             .fullScreenCover(isPresented: $showCamera){
                 DocumentScannerView(
@@ -107,9 +107,9 @@ struct ReceiptListView: View {
                         let lines = parser.buildRows(from: pieces)
                         
                         
-                        #if DEBUG
+#if DEBUG
                         parser.printDebugReport(rows: lines)
-                        #endif
+#endif
                         
                         draft = ReceiptDraft(
                             storeName: parser.parseStoreName(from: lines) ?? "Mağaza Adı Bulunamadı",
@@ -133,32 +133,23 @@ struct ReceiptListView: View {
                     draft = nil
                 })
             }
-            .overlay(alignment:.bottomTrailing){
-                Button{
-                    isShowingDialog = true
-                    
-                    
-                }label:{
-                    Image(systemName: "camera.fill")
-                        .font(.title2)
-                        .foregroundStyle(Color(.white))
-                        .frame(width:50,height: 50)
-                        .background(Color(.systemGreen),in: Circle())
-                    
-                }.confirmationDialog(
-                    "Fotoğraf Kaynağını Seçin",
-                    isPresented: $isShowingDialog,
-                    titleVisibility: .visible
-                ){
-                    Button("Fotoğraf Çek"){
-                        showCamera = true
-                    }
-                    Button("Galeriden Seç"){
+            .overlay(alignment: .bottomTrailing) {
+                Menu {
+                    Button("Galeriden Seç",systemImage: "photo.on.rectangle"){
                         showGallery = true
                     }
-                    Button("İptal",role:.cancel){
-                        
-                    }
+                } label: {
+                    Image(systemName: "doc.text.viewfinder")
+                        .font(.title2.weight(.semibold))
+                        .foregroundStyle(.white)
+                        .frame(width: 56, height: 56)
+                        .background {
+                            Circle()
+                                .fill(Color(.systemGreen))
+                                .shadow(color: .black.opacity(0.2), radius: 6, y: 3)
+                        }
+                } primaryAction: {
+                    showCamera = true
                 }
                 .accessibilityLabel("Fiş tara")
                 .padding()
@@ -186,42 +177,44 @@ struct ReceiptListView: View {
         }description: {
             Text("İlk fişini tara , harcamaların burada görünsün.")
         } actions: {
-            Button {
-                isShowingDialog = true
-            }
-            label: {
-                VStack{
-                    HStack{
-                        Image(systemName: "camera.viewfinder")
-                        Text("Fiş tara")
-                    }
-                    .tint(Color(.black))
-                    .padding()
-                    .bold()
-                    .font(.headline)
-                    .frame(maxHeight: 50)
-                    .background(Color(.systemGreen),in: RoundedRectangle(cornerRadius: 20))
-                }
-            }
-            .confirmationDialog(
-                "Fotoğraf Kaynağını Seçin",
-                isPresented: $isShowingDialog,
-                titleVisibility: .visible
-            ){
-                Button("Fotoğraf Çek"){
-                    showCamera = true
-                }
-                Button("Galeriden Seç"){
+            Menu {
+                Button("Galeriden Seç",systemImage: "photo.on.rectangle"){
                     showGallery = true
                 }
-                Button("İptal",role:.cancel){
-                    
+            } label: {
+                HStack {
+                    Image(systemName: "camera.viewfinder")
+                    Text("Fiş tara")
                 }
+                .tint(Color(.black))
+                .padding()
+                .bold()
+                .font(.headline)
+                .frame(maxHeight: 50)
+                .background(Color(.systemGreen), in: RoundedRectangle(cornerRadius: 20))
+            } primaryAction: {
+                showCamera = true
             }
         }
-        
+        .confirmationDialog(
+            "Fotoğraf Kaynağını Seçin",
+            isPresented: $isShowingDialog,
+            titleVisibility: .visible
+        ){
+            Button("Fotoğraf Çek"){
+                showCamera = true
+            }
+            Button("Galeriden Seç"){
+                showGallery = true
+            }
+            Button("İptal",role:.cancel){
+                
+            }
+        }
     }
+    
 }
+
 
 @ViewBuilder
 private func receiptSection(_ title: String, _ list: [Receipt]) -> some View {
