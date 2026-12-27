@@ -1,10 +1,4 @@
-#
-//  tests.yml
-//  fascan
-//
-//  Created by Ferhat on 27.12.2026.
-//
-
+# fascan unit tests on every push to main
 name: Tests
 
 on:
