@@ -20,6 +20,8 @@ struct ReceiptListView: View {
     @Query(sort: \Receipt.date,order: .reverse) private var receipts: [Receipt]
     @State private var draft: ReceiptDraft?
     
+    @State private var showNotAReceipt = false
+    
     var thisMonthReceipts:  [Receipt] {
         receipts.filter{receipt in
             Calendar.current.isDate(receipt.date, equalTo: .now, toGranularity: .month)
@@ -93,13 +95,14 @@ struct ReceiptListView: View {
                     if let data = try? await selectedItem?.loadTransferable(type: Data.self) , let image = UIImage(data: data) {
                         selectedImage = image
                     }
+                    selectedItem = nil
                 }
             }
             .onChange(of:selectedImage){
                 
                 Task{
                     guard let image = selectedImage else {return}
-                    
+                    defer { selectedImage = nil }
                     do{
                         
                         let pieces = try await ReceiptTextRecognizer().recognizeText(in: image)
@@ -111,19 +114,24 @@ struct ReceiptListView: View {
                         parser.printDebugReport(rows: lines)
 #endif
                         
-                        draft = ReceiptDraft(
-                            storeName: parser.parseStoreName(from: lines) ?? "Mağaza Adı Bulunamadı",
-                            date: parser.parseDate(from: lines) ?? .now,
-                            amount: parser.parseTotal(from: lines) ?? 0,
-                            items: parser.parseItems(from: lines)
-                        )
+                        switch parser.classify(lines) {
+                        case .notAReceipt:
+                            showNotAReceipt = true
+                        case .receipt(let newDraft):
+                            draft = newDraft
+                        }
+                        selectedImage = nil
                     }
                     catch{
                         print(error)
                     }
                 }
             }
-            
+            .alert("Fiş Bulunamadı", isPresented: $showNotAReceipt){
+                Button("Tamam",role:.cancel) {}
+            }message:{
+                Text("Fişi düz bir yüzeye koyup iyi ışıkta tekrar tarayın.")
+            }
             .sheet(item: $draft){receipt in
                 ReceiptReviewView(receipt: receipt, onSave: {savedReceipt in
                     modelContext.insert(savedReceipt.makeReceipt())
