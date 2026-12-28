@@ -28,4 +28,9 @@ struct ReceiptDraftTests {
         #expect(receipt.storeName == "Sok")
         #expect(receipt.amount == 100.0)
     }
+    
+    @Test func noMismatchWarningWhenNothingWasRead(){
+        let draft = ReceiptDraft(storeName: "", date: .now, amount: 0, items: [])
+        #expect(!draft.hasTotalMismatch)
+    }
 }

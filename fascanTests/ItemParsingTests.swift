@@ -121,8 +121,6 @@ struct ItemParsingTests {
         }
     }
     
-    @Test func noMismatchWarningWhenNothingWasRead(){
-        let draft = ReceiptDraft(storeName: "", date: .now, amount: 0, items: [])
-        #expect(!draft.hasTotalMismatch)
-    }
+    
+    
 }
