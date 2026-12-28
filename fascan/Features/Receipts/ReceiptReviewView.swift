@@ -11,37 +11,21 @@ struct ReceiptReviewView: View {
     @State var receipt: ReceiptDraft
     let onSave: (ReceiptDraft) -> Void
     let onCancel: () -> Void
-    
-    var itemsTotal: Decimal {
-        var total: Decimal = 0
-        for item in receipt.items {
-            total += item.price
-        }
-        return total
-    }
     var body: some View {
+        
         NavigationStack{
             Form {
-                if itemsTotal != receipt.amount {
-                    Section {
-                        HStack(alignment: .top, spacing: 12) {
-                            Image(systemName: "exclamationmark.triangle.fill")
-                                .foregroundStyle(.orange)
-                                .font(.title3)
-
-                            VStack(alignment: .leading, spacing: 4) {
-                                Text("Toplamlar tutmuyor")
-                                    .bold()
-                                Text("Kalemler \(itemsTotal.formatted(.currency(code: "TRY"))), fiş toplamı \(receipt.amount.formatted(.currency(code: "TRY"))).")
-                                    .font(.subheadline)
-                                Text("Okunamayan bir satır olabilir.")
-                                    .font(.subheadline)
-                                    .foregroundStyle(.secondary)
-                            }
-                        }
-                        .padding(.vertical, 4)
-                        .listRowBackground(Color.orange.opacity(0.15))
-                    }
+                if receipt.hasTotalMismatch {
+                    warningSection(
+                        "Toplamlar tutmuyor",
+                        "Kalemler \(receipt.itemsTotal.formatted(.currency(code: "TRY"))), fiş toplamı \(receipt.amount.formatted(.currency(code: "TRY"))). Okunamayan bir satır olabilir."
+                    )
+                }
+                if receipt.hasNoItems {
+                    warningSection("Kalemler okunamadı","İstersen aşağıdan ekleyebilirsin.")
+                }
+                if receipt.hasNoTotal {
+                    warningSection("Toplam'ı okuyamadık", "İstersen aşağıdan ekleyebilirsin.")
                 }
                 Section("Fiş"){
                     LabeledContent("Mağaza"){
@@ -91,6 +75,25 @@ struct ReceiptReviewView: View {
             }
         }
     }
+    
+    
+    
+    @ViewBuilder
+    private func warningSection(_ title:String,_ message: String) -> some View{
+        Section {
+            HStack(alignment: .top, spacing: 12) {
+                Image(systemName: "exclamationmark.triangle.fill")
+                    .foregroundStyle(.orange)
+                    .font(.title3)
+                VStack(alignment: .leading, spacing: 4) {
+                    Text(title).bold()
+                    Text(message).font(.subheadline)
+                }
+            }
+            .padding(.vertical, 4)
+            .listRowBackground(Color.orange.opacity(0.15))
+            
+        }}
 }
 
 

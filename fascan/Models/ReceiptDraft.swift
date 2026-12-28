@@ -25,9 +25,26 @@ struct ReceiptDraft:Identifiable{
 
 
 extension ReceiptDraft{
+    var hasNoItems:Bool{
+        return items.isEmpty
+    }
+    var hasNoTotal:Bool{
+        return amount == 0
+    }
+    var itemsTotal: Decimal {
+        var total: Decimal = 0
+        for item in items {
+            total += item.price
+        }
+        return total
+    }
+    
+    var hasTotalMismatch:Bool{
+        return !hasNoItems && !hasNoTotal && itemsTotal != amount
+    }
+    
     func makeReceipt() -> Receipt {
         var receiptItems: [ReceiptItem] = []
-
         for item in items{
             receiptItems.append(ReceiptItem(name: item.name, price: item.price))
         }

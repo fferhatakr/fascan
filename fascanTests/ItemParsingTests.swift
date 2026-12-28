@@ -120,4 +120,9 @@ struct ItemParsingTests {
             #expect(parser.isVatToken("510"))
         }
     }
+    
+    @Test func noMismatchWarningWhenNothingWasRead(){
+        let draft = ReceiptDraft(storeName: "", date: .now, amount: 0, items: [])
+        #expect(!draft.hasTotalMismatch)
+    }
 }
