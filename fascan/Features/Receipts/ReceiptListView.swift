@@ -160,7 +160,7 @@ struct ReceiptListView: View {
             }
             .alert("Kamera izni kapalı", isPresented: $showCameraDenied){
                 Button("Ayarlar'ı Aç"){
-                    if let url = URL(string:UIAplication.openSettingsURLString){openURL(url)}
+                    if let url = URL(string:UIApplication.openSettingsURLString){openURL(url)}
                     
                 }
                 Button("Galeriden Seç"){showGallery = true}
