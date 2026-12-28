@@ -9,19 +9,38 @@ import SwiftUI
 import PhotosUI
 import Vision
 import SwiftData
+import AVFoundation
 
 struct ReceiptListView: View {
     @Environment(\.modelContext) private var modelContext
+    @Query(sort: \Receipt.date,order: .reverse) private var receipts: [Receipt]
+    @Environment(\.openURL) private var openURL
+    
     @State private var isShowingDialog: Bool = false
     @State private var showCamera: Bool = false
     @State private var showGallery = false
     @State private var selectedItem: PhotosPickerItem?
     @State private var selectedImage:UIImage?
-    @Query(sort: \Receipt.date,order: .reverse) private var receipts: [Receipt]
     @State private var draft: ReceiptDraft?
-    
+    @State private var showCameraDenied = false
     @State private var showNotAReceipt = false
     @State private var showScanError = false
+    
+    private func startCamera(){
+        switch AVCaptureDevice.authorizationStatus(for: .video) {
+        case .authorized:
+            showCamera = true
+        case .notDetermined:
+            Task {
+                let granted = await AVCaptureDevice.requestAccess(for: .video)
+                if granted {showCamera = true} else {showCameraDenied = true}
+            }
+        case .denied , .restricted:
+            showCameraDenied = true
+        @unknown default:
+            showCameraDenied = true
+        }
+    }
     var thisMonthReceipts:  [Receipt] {
         receipts.filter{receipt in
             Calendar.current.isDate(receipt.date, equalTo: .now, toGranularity: .month)
@@ -59,6 +78,7 @@ struct ReceiptListView: View {
             !thisWeekReceipts.contains(receipt) && !lastWeekReceipts.contains(receipt)
         }
     }
+    
     
     var body: some View {
         NavigationStack{
@@ -138,6 +158,17 @@ struct ReceiptListView: View {
             }message: {
                 Text("Bir sorun oluştu. Lütfen tekrar dene.")
             }
+            .alert("Kamera izni kapalı", isPresented: $showCameraDenied){
+                Button("Ayarlar'ı Aç"){
+                    if let url = URL(string:UIAplication.openSettingsURLString){openURL(url)}
+                    
+                }
+                Button("Galeriden Seç"){showGallery = true}
+                Button("Vazgeç",role:.cancel){}
+                
+            }message:{
+                Text("Fiş taramak için kameraya izin vermen gerekiyor.İstersen galeriden bir fotoğraf da seçebilirsin.")
+            }
             .sheet(item: $draft){receipt in
                 ReceiptReviewView(receipt: receipt, onSave: {savedReceipt in
                     modelContext.insert(savedReceipt.makeReceipt())
@@ -163,7 +194,7 @@ struct ReceiptListView: View {
                                 .shadow(color: .black.opacity(0.2), radius: 6, y: 3)
                         }
                 } primaryAction: {
-                    showCamera = true
+                    startCamera()
                 }
                 .accessibilityLabel("Fiş tara")
                 .padding()
@@ -207,7 +238,7 @@ struct ReceiptListView: View {
                 .frame(maxHeight: 50)
                 .background(Color(.systemGreen), in: RoundedRectangle(cornerRadius: 20))
             } primaryAction: {
-                showCamera = true
+                startCamera()
             }
         }
     }
