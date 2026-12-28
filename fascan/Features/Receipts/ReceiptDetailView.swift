@@ -29,7 +29,7 @@ struct ReceiptDetailView: View {
                         .font(.system(size: 14, weight: .regular))
                         .foregroundStyle(.secondary)
                     Text(receipt.amount.formatted(.currency(code: "TRY"))).font(.largeTitle.bold())
-                    Text("\(receipt.items.count) kalem").foregroundStyle(.secondary)
+                    Text("\(receipt.items.filter{$0.price > 0 }.count) kalem").foregroundStyle(.secondary)
                 }
             }.listRowBackground(Color.clear)
             Section("Kalemler") {

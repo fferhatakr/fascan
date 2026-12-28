@@ -41,7 +41,7 @@ struct ReceiptReviewView: View {
                     ForEach($receipt.items){$item in
                         HStack{
                             TextField("Ürün Adı",text:$item.name)
-                            TextField("Fiyat", value: $item.price, format: .currency(code: "TRY")).multilineTextAlignment( .trailing).keyboardType( .decimalPad)
+                            TextField("Fiyat", value: $item.price, format: .currency(code: "TRY")).multilineTextAlignment( .trailing).keyboardType( .decimalPad).foregroundStyle(item.price < 0 ? .green : .primary)
                             
                         }
                     }

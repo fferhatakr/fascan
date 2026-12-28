@@ -31,7 +31,7 @@ struct ReceiptSummary : View {
                                 Text(receipt.storeName)
                                     .font(.system(size: 18,weight: .medium))
                                     .foregroundColor(.primary)
-                                Text("\(receipt.items.count) kalem")
+                                Text("\(receipt.items.filter {$0.price > 0}.count) kalem")
                                     .font(.system(size: 14, weight: .regular))
                                     .foregroundColor(.secondary)
                             }
