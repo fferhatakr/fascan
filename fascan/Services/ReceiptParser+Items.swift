@@ -15,7 +15,7 @@ extension ReceiptParser{
     func parseItems(from rows: [String]) -> [ReceiptItemDraft] {
         var items: [ReceiptItemDraft] = []
         var pendingName: String? = nil
-        let nonItemWords = ["TOPLAM", "KDV", "KREDİ", "KREDI", "NAKİT", "PARA ÜSTÜ", "TUTAR"]
+        let nonItemWords = ["TOPLAM", "KDV", "KREDİ", "KREDI", "NAKİT", "PARA ÜSTÜ", "TUTAR","ARA TOP"]
         for row in rows {
             let upperRow = row.uppercased()
             

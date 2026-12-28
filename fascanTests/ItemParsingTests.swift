@@ -122,5 +122,12 @@ struct ItemParsingTests {
     }
     
     
+    @Test func subtotalLineIsNotAnItem() {
+        let parser = ReceiptParser()
+        let items = parser.parseItems(from: ["SUT 1L %1 *42,50", "ARA TOP *42,50"])
+        #expect(items.count == 1)
+    }
+    
+    
     
 }
