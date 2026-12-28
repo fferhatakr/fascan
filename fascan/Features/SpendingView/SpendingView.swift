@@ -151,7 +151,7 @@ struct SpendingView:View{
 
             }.background(Color(.systemGroupedBackground))
             
-            .navigationTitle("Özet")
+            .navigationTitle("Harcama")
             .navigationDestination(for: Receipt.self , destination: { receipt in
                 ReceiptDetailView(receipt:receipt)
             })
