@@ -8,7 +8,7 @@ import Foundation
 
 extension ReceiptParser {
     func parseAmount(_ text: String) -> Decimal? {
-        guard let match = text.firstMatch(of: /(\d[\d.]*,\d{2})(\s*TL)?$/) else { return nil }
+        guard let match = text.firstMatch(of: /(\d[\d.]*,\d{2})(\s*TL)?$/) else { return parseNoisyAmount(text) }
         let trimmed = String(match.1).trimmingCharacters(in: .whitespacesAndNewlines)
         let digits = CharacterSet(charactersIn: "0123456789,")
         
@@ -31,5 +31,21 @@ extension ReceiptParser {
             amounts.append(amount)
         }
         return amounts.max()
+    }
+    
+    func parseNoisyAmount(_ line:String) -> Decimal? {
+        guard let newLine = line.firstMatch(of:/[*xX](-?[\d\s.,]+)$/) else {return nil}
+        let tail = String(newLine.1)
+        let searchs = [" ", ",", "."]
+        let digits = tail.filter{ $0.isNumber }
+        if !searchs.contains(where:{tail.contains($0)}){
+            return nil
+        }
+        if (digits.count < 3){
+            return nil
+        }
+        guard let  amount = Decimal(string:"\(digits.dropLast(2)).\(digits.suffix(2))") else {return nil}
+        
+        return tail.contains("-") ? -amount : amount
     }
 }

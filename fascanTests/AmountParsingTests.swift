@@ -38,4 +38,12 @@ struct AmountParsingTests {
         #expect(parser.parseTotal(from: lines) == Decimal(string: "258.40"))
         
     }
+    
+    @Test func parsesAmountsWithOcrNoise() {
+        let parser = ReceiptParser()
+        #expect(parser.parseAmount("SELPAK CEP MENDIL %20 *54. , 95") == Decimal(string: "54.95"))
+        #expect(parser.parseAmount("FELIX YAVRU SIGIR ET %20 x39, ,95") == Decimal(string: "39.95"))
+        #expect(parser.parseAmount("TOPLAM *460 27") == Decimal(string: "460.27"))
+        #expect(parser.parseAmount("TEL : 8503102278") == nil)
+    }
 }
