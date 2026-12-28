@@ -21,7 +21,7 @@ struct ReceiptListView: View {
     @State private var draft: ReceiptDraft?
     
     @State private var showNotAReceipt = false
-    
+    @State private var showScanError = false
     var thisMonthReceipts:  [Receipt] {
         receipts.filter{receipt in
             Calendar.current.isDate(receipt.date, equalTo: .now, toGranularity: .month)
@@ -80,13 +80,15 @@ struct ReceiptListView: View {
                         selectedImage = images.first
                         showCamera = false
                     },
-                    onCancel: {showCamera = false}
+                    onCancel: {showCamera = false},
+                    onError: {
+                        showCamera = false
+                        showScanError = true
+                    }
                 )
                 
                 
                 .ignoresSafeArea()
-                Spacer()
-                Button("Kapat"){showCamera = false}
             }
             .photosPicker(isPresented: $showGallery, selection: $selectedItem,matching: .images)
             .onChange(of:selectedItem){//selectedItem değeri değiştiği zaman haber verir.
@@ -120,10 +122,9 @@ struct ReceiptListView: View {
                         case .receipt(let newDraft):
                             draft = newDraft
                         }
-                        selectedImage = nil
                     }
                     catch{
-                        print(error)
+                        showScanError = true
                     }
                 }
             }
@@ -131,6 +132,11 @@ struct ReceiptListView: View {
                 Button("Tamam",role:.cancel) {}
             }message:{
                 Text("Fişi düz bir yüzeye koyup iyi ışıkta tekrar tarayın.")
+            }
+            .alert("Fiş okunmadı",isPresented:$showScanError){
+                Button("Tamam",role:.cancel){}
+            }message: {
+                Text("Bir sorun oluştu. Lütfen tekrar dene.")
             }
             .sheet(item: $draft){receipt in
                 ReceiptReviewView(receipt: receipt, onSave: {savedReceipt in
@@ -202,21 +208,6 @@ struct ReceiptListView: View {
                 .background(Color(.systemGreen), in: RoundedRectangle(cornerRadius: 20))
             } primaryAction: {
                 showCamera = true
-            }
-        }
-        .confirmationDialog(
-            "Fotoğraf Kaynağını Seçin",
-            isPresented: $isShowingDialog,
-            titleVisibility: .visible
-        ){
-            Button("Fotoğraf Çek"){
-                showCamera = true
-            }
-            Button("Galeriden Seç"){
-                showGallery = true
-            }
-            Button("İptal",role:.cancel){
-                
             }
         }
     }

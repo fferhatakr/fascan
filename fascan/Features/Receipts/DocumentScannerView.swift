@@ -11,6 +11,7 @@ import VisionKit
 struct DocumentScannerView: UIViewControllerRepresentable {
     var onScan: ([UIImage]) -> Void
     var onCancel: () -> Void
+    let onError:() -> Void
     func makeUIViewController(context: Context) -> VNDocumentCameraViewController {
         let scanner = VNDocumentCameraViewController()
         scanner.delegate = context.coordinator
@@ -45,7 +46,7 @@ struct DocumentScannerView: UIViewControllerRepresentable {
 
 
         func documentCameraViewController(_ controller: VNDocumentCameraViewController, didFailWithError error: any Error){
-            print(error)
+            parent.onError()
             parent.onCancel()
         }
     }
